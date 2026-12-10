@@ -1330,6 +1330,7 @@ function pickRiftMob(boss, minLv, maxLv, elapsedSec) {
             if (elapsedSec < 1800) continue;     // 四大龍：30 分後才入池
             if (dragonOnField) continue;          // 場上至多 1 隻四大龍
         }
+        if (m.trollPlayer) continue; // PVP假人玩家不進入裂痕生怪池
         pool.push(id);
     }
     if (!pool.length) return null;

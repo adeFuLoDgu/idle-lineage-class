@@ -1,0 +1,9 @@
+# README.md
+*.zip
+*.pdf
+*.bak
+
+# Windows
+ehthumbs.db
+Thumbs.db
+desktop.ini
