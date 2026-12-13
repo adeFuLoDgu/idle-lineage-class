@@ -1135,17 +1135,21 @@ function prideRecord(floor) {
 const RIFT_DRAGONS = ['antaras', 'fafurion', 'valakas', 'lindvior'];           // 四大龍：30 分後才入池、場上至多 1 隻
 const RIFT_DRAGON_NAMES = ['安塔瑞斯', '法利昂', '巴拉卡斯', '林德拜爾'];
 function riftCoreCount() { return player.inv.reduce((s, i) => s + (i.id === 'mat_crack_core' ? (i.cnt || 1) : 0), 0); }
-function enterRift() {
+function enterRift(mode) {
+    let endless = mode === 'endless';
     if (typeof mercenaryRoleBattleBlocked === 'function' && mercenaryRoleBattleBlocked('rift_battle')) return;
     if (player.statuses && (player.statuses.stone > 0 || player.statuses.paralyze > 0 || player.statuses.freeze > 0 || player.statuses.stun > 0 || player.statuses.sleep > 0)) {
         logSys('你目前無法行動（石化／麻痺／冰凍／暈眩），無法進入時空裂痕。'); return;
     }
-    if (player.riftRewardMs != null) { logSys('<span class="text-amber-300">請先在時空裂痕入口「領取獎勵」，才能再次進入。</span>'); return; }
-    let _ci = player.inv.findIndex(i => i.id === 'mat_crack_core' && (i.cnt || 1) >= 1);
-    if (_ci < 0) { logSys('<span class="text-red-400">需要 1 顆 龜裂之核 才能進入時空裂痕（希培利亞村莊・巴特爾，以時空裂痕碎片×100 製作）。</span>'); return; }
-    let _c = player.inv[_ci]; if ((_c.cnt || 1) > 1) _c.cnt -= 1; else player.inv.splice(_ci, 1);
-    renderTabs(true);
+    if (!endless && player.riftRewardMs != null) { logSys('<span class="text-amber-300">請先在時空裂痕入口「領取獎勵」，才能再次進入一般時空裂痕。</span>'); return; }
+    if (!endless) {
+        let _ci = player.inv.findIndex(i => i.id === 'mat_crack_core' && (i.cnt || 1) >= 1);
+        if (_ci < 0) { logSys('<span class="text-red-400">需要 1 顆 龜裂之核 才能進入時空裂痕（希培利亞村莊・巴特爾，以時空裂痕碎片×100 製作）。</span>'); return; }
+        let _c = player.inv[_ci]; if ((_c.cnt || 1) > 1) _c.cnt -= 1; else player.inv.splice(_ci, 1);
+        renderTabs(true);
+    }
     state.riftRun = true;
+    state.riftEndless = endless;
     state.riftStartMs = Date.now();
     state.riftBossDue = Date.now() + 300000;   // 首隻強制頭目在 5 分鐘
     enterRiftMap();
@@ -1179,13 +1183,20 @@ function enterRiftMap() {   // 仿 enterPrideFloor 的戰鬥進場（不走 chan
         updateUI();
     }
 }
-function riftEndRun() {   // 離開裂痕：記排名 + 產生待領獎勵
+function riftEndRun() {   // 離開裂痕：一般模式記排名＋待領獎勵；無盡模式只結束，不進行裂痕獎勵計算
     if (!state.riftRun) return;
     let stayMs = Math.max(0, Date.now() - (state.riftStartMs || Date.now()));
-    riftRecord(stayMs);
-    player.riftRewardMs = stayMs;
-    state.riftRun = false; state.riftStartMs = 0; state.riftBossDue = 0;
-    logSys(`<span class="font-bold" style="color:#c4b5fd;">🌀 你離開了時空裂痕，本次停留 ${fmtPrideTime(stayMs)}。請至時空裂痕入口「領取獎勵」。</span>`);
+    let endless = !!state.riftEndless;
+    if (!endless) {
+        riftRecord(stayMs);
+        player.riftRewardMs = stayMs;
+    }
+    state.riftRun = false; state.riftEndless = false; state.riftStartMs = 0; state.riftBossDue = 0;
+    if (endless) {
+        logSys(`<span class="font-bold" style="color:#c4b5fd;">♾️ 你離開了無盡的時空裂痕，本次停留 ${fmtPrideTime(stayMs)}。本模式不計入時空裂痕排名與獎勵。</span>`);
+    } else {
+        logSys(`<span class="font-bold" style="color:#c4b5fd;">🌀 你離開了時空裂痕，本次停留 ${fmtPrideTime(stayMs)}。請至時空裂痕入口「領取獎勵」。</span>`);
+    }
 }
 function riftEvacuate() {   // 🌀 主動撤離：與戰死等價（照樣記停留時間＋產生待領獎勵），只是不死、回到入口
     if (!state.riftRun) return;
@@ -1244,7 +1255,7 @@ function drawRiftReward(stayMin) {   // 潘朵拉權重抽 1 件：<30分排除�
 // 時空裂痕出怪：依停留時間動態抽「等級範圍內」怪物（沿用既有怪定義，故經驗/掉落正常）
 // 🌀 時空裂痕難度遞增：停留滿 30 分後，每多 1 整分鐘，怪物「攻擊力與技能傷害」+20%（線性·僅 rift_battle 內生效；30分=×1、31分=×1.2、60分=×7）
 function riftDamageMult() {
-    if (!state.riftRun) return 1;
+    if (!state.riftRun || state.riftEndless) return 1; // ♾️ 無盡模式不隨停留時間增加怪物傷害
     let minutes = Math.floor((Date.now() - (state.riftStartMs || Date.now())) / 60000);
     return 1 + 0.2 * Math.max(0, minutes - 30);
 }
@@ -1326,9 +1337,9 @@ function pickRiftMob(boss, minLv, maxLv, elapsedSec) {
         if (m.lv < minLv || m.lv > maxLv) continue;
         if (m.siegeEnemy || m.pledgeEnemy || m.race === '建築' || id === 'kari') continue;   // 排除攻城/血盟/建築/卡瑞
         if (_TRANSFORM_STAGE_IDS.has(id)) continue;   // 🌅 審查修：變身鏈中間/最終階（九尾/殺生石）不獨立入裂痕池——要打就從第一階（玉藻）開打，防最終階掉落表被跳關白拿
-        if (RIFT_DRAGONS.includes(id)) {
-            if (elapsedSec < 1800) continue;     // 四大龍：30 分後才入池
-            if (dragonOnField) continue;          // 場上至多 1 隻四大龍
+        if (RIFT_DRAGONS.includes(id) && !state.riftEndless) {
+            if (elapsedSec < 1800) continue;     // 一般時空裂痕：四大龍：30 分後才入池
+            if (dragonOnField) continue;          // 一般時空裂痕：場上至多 1 隻四大龍
         }
         if (m.trollPlayer) continue; // PVP假人玩家不進入裂痕生怪池
         pool.push(id);
@@ -1357,10 +1368,11 @@ function renderRiftEntrance(container) {
     box.className = 'w-full mt-2 flex flex-col gap-3';
     box.innerHTML = `
         <button onclick="enterRift()" class="btn w-full py-4 text-xl font-bold bg-violet-800 hover:bg-violet-700 border border-violet-400 text-white shadow-lg">🌀 進入時空裂痕</button>
+        <button onclick="enterRift('endless')" class="btn w-full py-4 text-xl font-bold bg-cyan-800 hover:bg-cyan-700 border border-cyan-400 text-white shadow-lg">♾️ 進入無盡的時空裂痕</button>
         <button onclick="claimRiftReward()" class="btn w-full py-4 text-xl font-bold ${pending ? 'bg-amber-700 hover:bg-amber-600 border-amber-400' : 'bg-slate-700 border-slate-500'} text-white shadow-lg">🎁 領取獎勵${pending ? '（可領取）' : '（無）'}</button>
         ${rankBlock(player.riftRank, false)}
         ${player.classicMode ? '' : rankBlock(player.riftRankSherine, true)}
-        <div class="text-slate-500 text-xs">進入需消耗 <span class="text-amber-300">1 顆 龜裂之核</span>（目前持有 ${cores}）。停留越久排名越前、獎勵越好；裂痕內無法傳送，離開後須先領取上次獎勵才能再次進入。${player.classicMode ? '' : '一般與席琳的世界排名各自獨立。'}</div>`;
+        <div class="text-slate-500 text-xs">一般時空裂痕：進入需消耗 <span class="text-amber-300">1 顆 龜裂之核</span>（目前持有 ${cores}），停留時間計入排名並可領取獎勵。<br>無盡的時空裂痕：免費進入，不套用停留時間傷害倍率，不計入時空裂痕排名或獎勵。怪物等級範圍、刷新仍隨時間照常推進。進入後均無法傳送。</div>`;
     container.appendChild(box);
 }
 

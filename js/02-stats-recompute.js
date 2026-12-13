@@ -815,9 +815,40 @@ function _ensureDollGlow() {   // 單例：建立光點 div＋掛 mousemove/mous
     document.addEventListener('mouseleave', function () { if (_dollGlow) _dollGlow.classList.add('offscreen'); }, { passive: true });   // 滑鼠離開視窗：隱藏，避免光點卡在邊緣
     return _dollGlow;
 }
+
+// 🪆 魔法娃娃游標設定：預設保留原版功能
+let _disableDollCursor = false;
+(function () {
+    try {
+        _disableDollCursor = localStorage.getItem('lineage_doll_cursor_off') === '1';
+    } catch (e) {}
+})();
+function toggleDollCursorPref() {
+    _disableDollCursor = !_disableDollCursor;
+    try {
+        localStorage.setItem('lineage_doll_cursor_off', _disableDollCursor ? '1' : '0');
+    } catch (e) {}
+    // 立即套用，不必等待下一次 calcStats()
+    applyDollCursor();
+    let b = document.getElementById('btn-dollcursor-toggle');
+    if (b) {
+        b.textContent = '🪆 魔法娃娃游標：' + (_disableDollCursor ? '關閉' : '開啟');
+    }
+}
+
 // 🪆 魔法娃娃：裝備 slot:doll 時把滑鼠游標換成 assets/doll/<物品名稱>.png（可用 d.dollImg 自訂圖名）；未裝則回預設。游標圖需 ≤32×32 否則瀏覽器忽略→fallback auto
 function applyDollCursor() {
     if (typeof document === 'undefined' || !document.body) return;
+
+    // 🪆 關閉魔法娃娃游標：清除游標、CSS class、光點
+    if (_disableDollCursor) {
+        document.body.style.cursor = '';
+        document.body.classList.remove('has-doll-cursor');
+        let glow = document.getElementById('doll-cursor-glow');
+        if (glow) glow.classList.remove('active');
+        return;
+    }
+
     let e = player && player.eq && player.eq.doll;
     let ed = e ? DB.items[e.id] : null;
     if (ed) {

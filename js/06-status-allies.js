@@ -632,7 +632,7 @@ function enforceMercenarySafeArea() {
         state.prideClimb = false; state.prideRanked = false; state.prideFloor = 0; state.prideStartMs = 0;
         state.oblivion = null; state._oblivionAdvance = false;
         state.antharas = 0; state._antAdvance = false;
-        state.riftRun = false; state.riftStartMs = 0; state.riftBossDue = 0;
+        state.riftRun = false; state.riftEndless = false; state.riftStartMs = 0; state.riftBossDue = 0;
         if (!String(mapState.current || '').startsWith('town_')) {
             setMapSelectors(typeof getLastTown === 'function' ? getLastTown() : getHomeTown());
             if (typeof window.changeMap === 'function') window.changeMap(true);

@@ -457,7 +457,7 @@ function updatePrideFloorIndicator() {
         if (cat) cat.classList.add('hidden');   // 🏝️ 遺忘之島：左側分類選單一併隱藏，防止切換左選單離開旅程（只保留回村按鈕）
     } else if (state.riftRun && cur === 'rift_battle') {
         let _se = Math.floor((Date.now() - (state.riftStartMs || Date.now())) / 1000);
-        ind.textContent = '🌀 時空裂痕 ' + fmtPrideTime(_se * 1000);
+        ind.textContent = (state.riftEndless ? '♾️ 無盡的時空裂痕 ' : '🌀 時空裂痕 ') + fmtPrideTime(_se * 1000);
         ind.classList.remove('hidden');
         if (sel) sel.classList.add('hidden');
         if (cat) cat.classList.add('hidden');   // 🌀 裂痕內鎖定左右選單，只能用「回村」離開

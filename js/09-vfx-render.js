@@ -1296,6 +1296,13 @@ function _applyVfxPref() {
             ? 'bg-rose-900 hover:bg-rose-800 border-rose-700'
             : 'bg-emerald-800 hover:bg-emerald-700 border-emerald-600');
     }
+    _applyMobNamePref();
+    try {
+      let b = document.getElementById('btn-dollcursor-toggle');
+      if (b) {
+        b.textContent = '🪆 魔法娃娃游標：' + (_disableDollCursor ? '關閉' : '開啟');
+      }
+    } catch (e) {}
 }
 function toggleVfxPref() {
     let off = !window.__vfxOff;
@@ -2564,3 +2571,40 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { try
 
 // 🚀 效能：分頁面板重繪保護＋節流。狩獵時扣箭/耗肉/掉寶會每 tick 觸發 renderTabs 重建整個面板，
 //    重建會洗掉按鈕→在 mousedown↔mouseup 間重建使「賣出/強化」點擊失效並造成卡頓。
+
+
+// 🏷️ 怪物名稱顯示模式
+// all：全部常駐顯示
+// locked：只有鎖定目標常駐顯示
+// vanilla：原版（滑鼠移到怪物圖片才顯示）
+const _MOB_NAME_MODE_KEY = 'lineage_mob_name_mode';
+const _MOB_NAME_MODES = ['vanilla', 'all', 'locked'];
+let _mobNameMode = 'vanilla';
+(function () {
+    try {
+        let mode = localStorage.getItem(_MOB_NAME_MODE_KEY);
+        if (_MOB_NAME_MODES.includes(mode)) _mobNameMode = mode;
+    } catch (e) {}
+})();
+function _applyMobNamePref() {
+    if (document.body) {
+        document.body.setAttribute('data-mob-name-mode', _mobNameMode);
+    }
+    let b = document.getElementById('btn-mobname-toggle');
+    if (!b) return;
+    const labels = {
+        vanilla: '🏷️ 怪物名稱：原版',
+        all: '🏷️ 怪物名稱：全部顯示',
+        locked: '🏷️ 怪物名稱：鎖定目標'
+    };
+    b.textContent = labels[_mobNameMode];
+    b.className = 'btn text-base w-72 py-2.5 ' + (_mobNameMode === 'vanilla' ? 'bg-slate-700 hover:bg-slate-600 border-slate-500' : 'bg-emerald-800 hover:bg-emerald-700 border-emerald-600');
+}
+function toggleMobNameMode() {
+    let idx = _MOB_NAME_MODES.indexOf(_mobNameMode);
+    _mobNameMode = _MOB_NAME_MODES[(idx + 1) % _MOB_NAME_MODES.length];
+    try {
+        localStorage.setItem(_MOB_NAME_MODE_KEY, _mobNameMode);
+    } catch (e) {}
+    _applyMobNamePref();
+}

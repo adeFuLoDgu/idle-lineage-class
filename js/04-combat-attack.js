@@ -1725,7 +1725,7 @@ function killPlayer() {
     if(player.cls === 'illusion') player.skills.forEach(s => { let _d = DB.skills[s]; if(_d && (_d.cube || _d.illuSummon || _d.painReflect || _d.dmgTakenReduce)) player.buffs[s] = 0; });
     // 🌀 時空裂痕：死亡＝結束挑戰——不損失經驗（含經典模式）、不需手動復活，自動回到時空裂痕入口（無原地復活）
     if (state.riftRun) {
-        logSys('<span class="text-red-500 font-bold text-lg">你在時空裂痕中力竭倒下……（時空裂痕：死亡不損失經驗）</span>');
+        logSys(`<span class="text-red-500 font-bold text-lg">你在${state.riftEndless ? '無盡的時空裂痕' : '時空裂痕'}中力竭倒下……（死亡不損失經驗）</span>`);
         logCombat('你的角色已經死亡。', 'enemy');
         riftEndRun();   // 結算停留時間排名＋產生待領獎勵（並清 state.riftRun）
         player.dead = false;

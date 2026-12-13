@@ -3405,3 +3405,7 @@ button.classic-skill-cell { cursor:pointer; }
 #tab-clan .clan-dip-war,    .clan-dip-war    { color: #fca5a5; }                                  /* 我方宣戰：淺紅 */
 #tab-clan .clan-dip-enemy,  .clan-dip-enemy  { color: #fca5a5; }                                  /* 對方宣戰：淺紅 */
 #tab-clan .clan-dip-mutual, .clan-dip-mutual { color: #dc2626; text-shadow: 0 0 6px rgba(220,38,38,.55); }   /* 互相宣戰：深紅＋微光 */
+
+/* 🏷️ 場上怪物名稱顯示模式 */
+body[data-mob-name-mode="all"] #battle-view .mob-name { opacity: 1 !important; } /* 全部怪物名稱常駐 */
+body[data-mob-name-mode="locked"] #battle-view .mob-target.active .mob-name { opacity: 1 !important; } /* 只有目前鎖定的怪物名稱常駐 */

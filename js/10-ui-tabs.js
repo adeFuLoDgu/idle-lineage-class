@@ -1673,7 +1673,7 @@ function buildQuickEnhanceHeader(type) {
     let someSel = eligible.some(i => st.sel[i.uid]);
     let target = st.target || 6;
     let opts = '';
-    for (let t = 1; t <= 12; t++) opts += `<option value="${t}" ${t === target ? 'selected' : ''}>+${t}</option>`;
+    for (let t = 1; t <= 15; t++) opts += `<option value="${t}" ${t === target ? 'selected' : ''}>+${t}</option>`;
     let _blessId = type === 'wpn' ? 'scroll_weapon_b' : 'scroll_armor_b';   // 🌟 祝福卷（飾品無祝福卷，仍以防具祝福卷數量顯示）
     let _blessCnt = (player.inv.find(i => i.id === _blessId) || {}).cnt || 0;
     hdr.innerHTML = `<div class="flex items-center gap-1 bg-slate-900/80 border border-slate-700 rounded p-1">
