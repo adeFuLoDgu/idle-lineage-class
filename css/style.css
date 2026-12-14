@@ -1077,7 +1077,7 @@
 /* 更新說明比標題窄，讓編號與長句都留在底圖金框內。 */
 #login-update-notes { box-sizing:border-box; width:82%; margin:0 auto; padding:0 .25em 0 1.5em; list-style:decimal outside; text-align:left; overflow-wrap:anywhere; font-size:clamp(8px,3.4cqw,15px); line-height:1.55; color:#f2e6cc; }
 #login-update-notes li + li { margin-top:.6em; }
-#main-menu { position:absolute; z-index:4; left:50.4%; top:48.5%; width:25%; margin:0 !important; display:flex; flex-direction:column; align-items:stretch; gap:clamp(10px,1.45vw,22px) !important; }
+#main-menu { position:absolute; z-index:4; left:50.4%; bottom: 5%; width:25%; margin:0 !important; display:flex; flex-direction:column; align-items:stretch; gap:clamp(10px,1.45vw,22px) !important; }
 #main-menu.hidden { display:none !important; }
 #main-menu > button {
     width:100% !important;
@@ -3409,3 +3409,23 @@ button.classic-skill-cell { cursor:pointer; }
 /* 🏷️ 場上怪物名稱顯示模式 */
 body[data-mob-name-mode="all"] #battle-view .mob-name { opacity: 1 !important; } /* 全部怪物名稱常駐 */
 body[data-mob-name-mode="locked"] #battle-view .mob-target.active .mob-name { opacity: 1 !important; } /* 只有目前鎖定的怪物名稱常駐 */
+
+/* 效果詳情 Tooltip（移植自 Lostshin tooltip效果顯示） */
+#effect-tooltip { white-space: pre-line; display: block; position: fixed; z-index: 150; pointer-events: auto; box-sizing: border-box; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 10px 12px; background: #15151cf5; border: 1px solid #a18156; color: #e8dfcb; border-radius: 3px; font-size: 13px; line-height: 1.6; }
+#effect-tooltip[hidden] { display: none; }
+#effect-tooltip strong { color: #e2c27c; }
+[data-effect-key], [data-effect-summary] { cursor: help; }
+[data-effect-summary] { color: #dfc38e; }
+#party-ability-tip { position:fixed; z-index:155; padding:10px; color:#f0d59c; background:#17151af5; border:1px solid #a18156; font-size:13px; line-height:1.5; white-space:pre-line; pointer-events:none; max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow:auto; }
+#party-ability-tip[hidden] { display:none; }
+#party-ability-tip { white-space:normal; }
+#party-ability-tip > strong { display:block; margin-bottom:2px; }
+#party-ability-tip > p { margin:0; }
+#party-ability-tip [data-ability-line] { display:grid; grid-template-columns:5.5em 3.5em minmax(0,1fr); column-gap:6px; }
+#party-ability-tip [data-ability-line] b { font-weight:inherit; text-align:right; white-space:nowrap; }
+#party-ability-tip [data-ability-line] em { font-style:normal; overflow-wrap:anywhere; }
+#party-ability-tip [data-ability-line="panacea"] { color:#fb923c; }
+#party-ability-tip :is([data-ability-line="extra"],[data-ability-extra]) { color:#9bd3a5; }
+#party-ability-tip :is([data-ability-line],[data-ability-extra]).ability-buff-unfavorable { color:#ef9b91; }
+#party-ability-tip [data-ability-note] { margin-top:4px; color:#b8ae9a; font-size:12px; }
+:is(#party-bonus-window,#tab-stats) [data-ability-total][data-panacea] { color:#fb923c; }

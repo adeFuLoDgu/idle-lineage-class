@@ -1315,6 +1315,11 @@ function spawnRiftMob(idx) {
         if (Date.now() >= (state.riftBossDue || Infinity)) { isBoss = true; state.riftBossDue = Date.now() + 300000; }
         else isBoss = false;
     }
+    if (state.riftEndless) {
+    	minLv = 0;
+    	maxLv = 101;
+    	isBoss = Math.random() < 0.5;
+    }
     let mobId = pickRiftMob(isBoss, minLv, maxLv, elapsedSec) || pickRiftMob(!isBoss, minLv, maxLv, elapsedSec);
     if (!mobId) return;
     let base = DB.mobs[mobId];

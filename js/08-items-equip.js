@@ -1317,6 +1317,12 @@ function renderStatusEffects() {
     if(!el) return;
     renderStatusIconBar();
 
+    // 效果詳情：在能力值分頁顯示目前生效來源，滑鼠移入可查看各效果說明。
+    if (typeof syncEffectStatus === 'function' && !document.getElementById('tab-stats').classList.contains('hidden')) {
+      syncEffectStatus(el, player, 'player');
+      return;
+    }
+
     // ===== 增益 BUFF =====
     // 🔧 v2.7.2 用戶要求「有圖示的狀態不用再於此文字欄重複」：戰鬥右上狀態圖示列(renderStatusIconBar)已顯示的增益，這裡略過文字。
     //   但圖示列在 #battle-view 內→安全區(村莊)戰鬥區帶 .hidden 時圖示不可見，此時仍以文字顯示，避免完全看不到增益。
