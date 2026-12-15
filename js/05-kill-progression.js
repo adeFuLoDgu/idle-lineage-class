@@ -1143,8 +1143,8 @@ function prideRecord(floor) {
 // ======================= 🌀 時空裂痕（Spacetime Rift）=======================
 // 單一戰場、時間制：停留越久 → 抽怪等級範圍越高、頭目越多。狀態存於 state（非存檔，重載回村）。
 // 進入消耗 1 顆 龜裂之核(mat_crack_core)；離開以「停留時間」記入排名並產生待領獎勵（潘朵拉權重抽 1 件）。
-const RIFT_DRAGONS = ['antaras', 'fafurion', 'valakas', 'lindvior'];           // 四大龍：30 分後才入池、場上至多 1 隻
-const RIFT_DRAGON_NAMES = ['安塔瑞斯', '法利昂', '巴拉卡斯', '林德拜爾'];
+const RIFT_DRAGONS = ['antaras', 'fafurion', 'valakas', 'lindvior', 'ant_antharas_eroded', 'sanct_giltas', 'sanct_dantes'];           // 四大龍、吉爾塔斯、冥皇丹特斯：30 分後才入池、場上至多 1 隻
+const RIFT_DRAGON_NAMES = ['安塔瑞斯', '法利昂', '巴拉卡斯', '林德拜爾', '被侵蝕的安塔瑞斯', '吉爾塔斯', '真‧死亡騎士 冥皇丹特斯'];
 function riftCoreCount() { return player.inv.reduce((s, i) => s + (i.id === 'mat_crack_core' ? (i.cnt || 1) : 0), 0); }
 function enterRift(mode) {
     let endless = mode === 'endless';
@@ -1358,9 +1358,9 @@ function pickRiftMob(boss, minLv, maxLv, elapsedSec) {
         if (m.lv < minLv || m.lv > maxLv) continue;
         if (m.siegeEnemy || m.pledgeEnemy || m.race === '建築' || id === 'kari') continue;   // 排除攻城/血盟/建築/卡瑞
         if (_TRANSFORM_STAGE_IDS.has(id)) continue;   // 🌅 審查修：變身鏈中間/最終階（九尾/殺生石）不獨立入裂痕池——要打就從第一階（玉藻）開打，防最終階掉落表被跳關白拿
-        if (RIFT_DRAGONS.includes(id) && !state.riftEndless) {
-            if (elapsedSec < 1800) continue;     // 一般時空裂痕：四大龍：30 分後才入池
-            if (dragonOnField) continue;          // 一般時空裂痕：場上至多 1 隻四大龍
+        if (RIFT_DRAGONS.includes(id)) {
+            if (!state.riftEndless && elapsedSec < 1800) continue;     // 一般時空裂痕：四大龍、吉爾塔斯、冥皇丹特斯：30 分後才入池
+            if (dragonOnField) continue;          // 場上至多 1 隻四大龍、吉爾塔斯、冥皇丹特斯
         }
         if (m.trollPlayer) continue; // PVP假人玩家不進入裂痕生怪池
         pool.push(id);
