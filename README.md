@@ -8,7 +8,7 @@
 
 遊戲進度儲存於本機，不會自動同步至其他設備。
 
-遊戲百科至[pp771007 加掛版](https://pp771007.github.io/idle-lineage-class/)查詢。
+遊戲百科至[pp771007 加掛版](https://pp771007.github.io/idle-lineage-class/)（資料不是最新版）查詢。
 
 ## 來源與授權現況
 

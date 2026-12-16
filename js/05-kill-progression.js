@@ -494,6 +494,9 @@ function killMob(idx) {
     // === 怪物專屬掉落（依「怪物掉落資料.md」）：每樣物品各自獨立判定一次 ===
     let dropList = _kbNoReward ? [] : (MOB_DROPS[mob.n] || []);   // 🔧 魔獸軍王之室：除頭目外不掉落物品
     let _dropBase = (mob._grace ? 10 : (mob._sherine ? (mob._sherineMad ? 5 : 3) : 1));   // 🔮 席琳的世界 ×3（瘋狂×5）／恩賜怪 ×10
+    if (state.riftEndless && infernoActive() && infernoDifficulty() > 3  && mob._grace) {
+    	_dropBase *= 500;
+    }
     let _dropMult = _dropBase * classicDropMult() * partyRewardMult();   // 席琳／恩賜／模式倍率後再乘有效隊伍人數（最高 ×8）
     dropList.forEach(entry => {
         let itemId = entry[0];
@@ -1143,8 +1146,8 @@ function prideRecord(floor) {
 // ======================= 🌀 時空裂痕（Spacetime Rift）=======================
 // 單一戰場、時間制：停留越久 → 抽怪等級範圍越高、頭目越多。狀態存於 state（非存檔，重載回村）。
 // 進入消耗 1 顆 龜裂之核(mat_crack_core)；離開以「停留時間」記入排名並產生待領獎勵（潘朵拉權重抽 1 件）。
-const RIFT_DRAGONS = ['antaras', 'fafurion', 'valakas', 'lindvior', 'ant_antharas_eroded', 'sanct_giltas', 'sanct_dantes'];           // 四大龍、吉爾塔斯、冥皇丹特斯：30 分後才入池、場上至多 1 隻
-const RIFT_DRAGON_NAMES = ['安塔瑞斯', '法利昂', '巴拉卡斯', '林德拜爾', '被侵蝕的安塔瑞斯', '吉爾塔斯', '真‧死亡騎士 冥皇丹特斯'];
+const RIFT_DRAGONS = ['antaras', 'fafurion', 'valakas', 'lindvior', 'ant_antharas_eroded', 'ant_antharas_fury', 'ant_antharas_mad', 'sanct_giltas', 'sanct_dantes'];           // 四大龍、吉爾塔斯、冥皇丹特斯：30 分後才入池、場上至多 1 隻
+const RIFT_DRAGON_NAMES = ['安塔瑞斯', '法利昂', '巴拉卡斯', '林德拜爾', '被侵蝕的安塔瑞斯', '被侵蝕的狂怒安塔瑞斯', '被侵蝕的瘋狂安塔瑞斯', '吉爾塔斯', '真‧死亡騎士 冥皇丹特斯'];
 function riftCoreCount() { return player.inv.reduce((s, i) => s + (i.id === 'mat_crack_core' ? (i.cnt || 1) : 0), 0); }
 function enterRift(mode) {
     let endless = mode === 'endless';
@@ -1153,12 +1156,10 @@ function enterRift(mode) {
         logSys('你目前無法行動（石化／麻痺／冰凍／暈眩），無法進入時空裂痕。'); return;
     }
     if (!endless && player.riftRewardMs != null) { logSys('<span class="text-amber-300">請先在時空裂痕入口「領取獎勵」，才能再次進入一般時空裂痕。</span>'); return; }
-    if (!endless) {
-        let _ci = player.inv.findIndex(i => i.id === 'mat_crack_core' && (i.cnt || 1) >= 1);
-        if (_ci < 0) { logSys('<span class="text-red-400">需要 1 顆 龜裂之核 才能進入時空裂痕（希培利亞村莊・巴特爾，以時空裂痕碎片×100 製作）。</span>'); return; }
-        let _c = player.inv[_ci]; if ((_c.cnt || 1) > 1) _c.cnt -= 1; else player.inv.splice(_ci, 1);
-        renderTabs(true);
-    }
+    let _ci = player.inv.findIndex(i => i.id === 'mat_crack_core' && (i.cnt || 1) >= 1);
+    if (_ci < 0) { logSys('<span class="text-red-400">需要 1 顆 龜裂之核 才能進入時空裂痕（希培利亞村莊・巴特爾，以時空裂痕碎片×100 製作）。</span>'); return; }
+    let _c = player.inv[_ci]; if ((_c.cnt || 1) > 1) _c.cnt -= 1; else player.inv.splice(_ci, 1);
+    renderTabs(true);
     state.riftRun = true;
     state.riftEndless = endless;
     state.riftStartMs = Date.now();
@@ -1301,11 +1302,12 @@ function applySherineBuff(idx) {
 //  一般席琳＝原版：每 3 分鐘最多一次、場上同時僅一隻、頭目(王)不被祝福；🔥 瘋狂席琳：無 3 分鐘冷卻、無「同時一隻」限制、頭目(王)亦可被祝福
 function applySherineGrace(idx) {
     let _mad = sherineMadActive();   // 🔥 瘋狂席琳：無冷卻、無「同時一隻」、含頭目；一般席琳維持原版三限制
+    let all_grace = state.riftEndless && infernoActive() && infernoDifficulty() > 3;
     if (sherineWorldActive() && !isSiegeArea(mapState.current)
         && mapState.mobs[idx] && mapState.mobs[idx].race !== '血盟'
         && (_mad || state.ticks >= (mapState.graceCdAt || 0))
         && (_mad || !mapState.mobs.some(m => m && m._grace))
-        && Math.random() < 0.01) {
+        && (all_grace ? true : Math.random() < 0.01)) {
         let _gc = mapState.mobs.filter(m => m && !m._dead && m.curHp > 0 && m.race !== '血盟' && !m._infernoNoReward && !m._grace && (_mad || !m.boss));   // 一般：排除頭目；瘋狂：含頭目；!m._grace：已恩賜的怪不可再被選中（防瘋狂模式對同一隻 boss 重複 ×10 HP 爆炸）
         if (_gc.length) {
             let g = _gc[Math.floor(Math.random() * _gc.length)];
@@ -1393,7 +1395,7 @@ function renderRiftEntrance(container) {
         <button onclick="claimRiftReward()" class="btn w-full py-4 text-xl font-bold ${pending ? 'bg-amber-700 hover:bg-amber-600 border-amber-400' : 'bg-slate-700 border-slate-500'} text-white shadow-lg">🎁 領取獎勵${pending ? '（可領取）' : '（無）'}</button>
         ${rankBlock(player.riftRank, false)}
         ${player.classicMode ? '' : rankBlock(player.riftRankSherine, true)}
-        <div class="text-slate-500 text-xs">一般時空裂痕：進入需消耗 <span class="text-amber-300">1 顆 龜裂之核</span>（目前持有 ${cores}），停留時間計入排名並可領取獎勵。<br>無盡的時空裂痕：免費進入，不套用停留時間傷害倍率，不計入時空裂痕排名或獎勵。怪物等級範圍、刷新仍隨時間照常推進。進入後均無法傳送。</div>`;
+        <div class="text-slate-500 text-xs">一般時空裂痕：進入需消耗 <span class="text-amber-300">1 顆 龜裂之核</span>（目前持有 ${cores}），停留時間計入排名並可領取獎勵。<br>無盡的時空裂痕：不套用停留時間傷害倍率，不計入時空裂痕排名或獎勵。若開啟席林的煉獄絕望難度，所有怪都得到席林恩賜，掉率再增加500倍。</div>`;
     container.appendChild(box);
 }
 
